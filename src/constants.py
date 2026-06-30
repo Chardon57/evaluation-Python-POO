@@ -1,0 +1,1 @@
+SQL_PATH = "sqlite:///cours_collectif.db"
