@@ -48,13 +48,13 @@ class CourseApp():
         course_name = input("Nom du cours : ")
         coach_name = input("Coach : ")
         nb_attendant_max = input("Capacité : ")
-        price = input("Prix : ")
         if not nb_attendant_max.isdigit():
             print("Valeur invalide")
             return
         
         nb_attendant_max = int(nb_attendant_max)
 
+        price = input("Prix : ")
         try:
             price = float(price)
         except ValueError:
