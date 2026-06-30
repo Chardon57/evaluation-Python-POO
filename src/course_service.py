@@ -52,7 +52,7 @@ class CourseService():
         
     def add_new_attendant(self, course_id: int) -> tuple:
         '''Requête d'ajout d'un participant à un cours.'''
-        with self.database.crate_session() as session:
+        with self.database.create_session() as session:
             query = select(CollectiveCourse).where(CollectiveCourse.id == course_id)
             course = session.scalar(query)
 

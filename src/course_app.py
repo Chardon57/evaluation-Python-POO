@@ -1,15 +1,18 @@
+from src.constants import ANSI_CLEAR_SCREEN, ANSI_HOME_CURSOR
+
 class CourseApp():
     def __init__(self, service) -> None:
-        self.tools = service
+        self.service = service
         self.running = True
 
-    def start_app(self) -> str:
+    def start_app(self) -> None:
         '''Gestion du démarrage de l'application, demande à l'utilsateur son choix et le passe aux
         méthodes gérant les actions.'''
+        print(ANSI_CLEAR_SCREEN + ANSI_HOME_CURSOR, end="")
         while self.running:
             self.display_menu()
             choice = input("Votre choix : ")
-            return choice
+            self.handle_choice(choice)
     
     def display_menu(self) -> None:
         '''Affichage du menu'''
@@ -36,6 +39,7 @@ class CourseApp():
             case "5":
                 self.running = False
             case _:
+                print(ANSI_CLEAR_SCREEN + ANSI_HOME_CURSOR, end="")
                 print("Choix invalide")
 
     def add_couse_menu(self) -> None:
@@ -44,7 +48,12 @@ class CourseApp():
         course_name = input("Nom du cours : ")
         coach_name = input("Coach : ")
         nb_attendant_max = input("Capacité : ")
-        price = input("Prix d'une partie : ")
+        price = input("Prix : ")
+        if not nb_attendant_max.isdigit():
+            print("Valeur invalide")
+            return
+        
+        nb_attendant_max = int(nb_attendant_max)
 
         try:
             price = float(price)
@@ -53,15 +62,17 @@ class CourseApp():
             return
 
         success, message = self.service.create_course(course_name, coach_name, nb_attendant_max, price)
+        print(ANSI_CLEAR_SCREEN + ANSI_HOME_CURSOR, end="")
         if not success:
             print(f"Erreur : {message}")
         print(message)
 
-    def _display_courses(self, courses: list, error_message: str) -> None:
-        '''Méthode utilitaire pour afficher une liste de cours issue d'une requête en
-        base de données.'''
+    def display_all_courses(self) -> None:
+        '''Affiche l'ensemble des cours. Affiche un message si aucun cours n'est trouvé.'''
+        courses = self.service.get_all_courses()
+        print(ANSI_CLEAR_SCREEN + ANSI_HOME_CURSOR, end="")
         if len(courses) == 0:
-            print(error_message)
+            print("Aucun cours enregistré.")
             return
         for course in courses:
             print(f"#{course.id} - {course.name}")
@@ -69,20 +80,22 @@ class CourseApp():
             print(f"Places : {course.registered_count} / {course.capacity}")
             print(f"Places restantes : {course.capacity - course.registered_count}")
             print(f"Prix du cours : {course.price / 100}")
-            print(f"CA potentiel : {course.price * course.capacity}")
-            print(f"CA actuel : {course.price * course.registered_count}\n")
-
-    def display_all_courses(self) -> None:
-        '''Affiche l'ensemble des cours. Affiche un message si aucun cours n'est trouvé.'''
-        courses = self.service.get_all_courses()
-        self._display_courses(courses,"Aucun cours enregistré.")
+            print(f"CA potentiel : {course.price * course.capacity / 100}")
+            print(f"CA actuel : {course.price * course.registered_count / 100}\n")
 
     def display_full_courses(self) -> None:
         '''Affiche la liste des cours comlets. Affiche un messge d'information sir aucun
         cours n'est complet.'''
         courses = self.service.get_full_courses()
-        self._display_courses(courses, "Aucun cours complet.")
-
+        print(ANSI_CLEAR_SCREEN + ANSI_HOME_CURSOR, end="")
+        if len(courses) == 0:
+            print("Aucun cours complet.")
+            return
+        for course in courses:
+            print(f"#{course.id} - {course.name}")
+            print(f"Coach : {course.coach}")
+            print(f"Places : {course.registered_count} / {course.capacity}")
+ 
     def register_attendant(self) -> None:
         '''Ajoute un nouvel inscrit.'''
         course_id = input("Identifiant du cours : ")
@@ -96,6 +109,7 @@ class CourseApp():
 
         success, message = self.service.add_new_attendant(course_id)
 
+        print(ANSI_CLEAR_SCREEN + ANSI_HOME_CURSOR, end="")
         if not success:
             print(f"Erreur : {message}")
             return
