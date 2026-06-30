@@ -1,6 +1,6 @@
-from database import Database
-from course_app import CourseApp
-from course_service import CourseService
+from src.database import Database
+from src.course_app import CourseApp
+from src.course_service import CourseService
 
 def main():
     database = Database()

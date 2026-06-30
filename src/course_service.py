@@ -1,4 +1,4 @@
-from models import CollectiveCourse
+from src.models import CollectiveCourse
 from sqlalchemy import select
 
 

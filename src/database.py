@@ -1,6 +1,6 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
-from constants import SQL_PATH
+from src.constants import SQL_PATH
 
 class Base(DeclarativeBase):
     pass
